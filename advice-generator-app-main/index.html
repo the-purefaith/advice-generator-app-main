@@ -1,0 +1,238 @@
+<<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend Mentor | Advice generator app</title>
+  
+  <!-- Import Manrope Font from Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@800&display=swap" rel="stylesheet">
+  
+  <!-- ========== CSS STYLES START HERE ========== -->
+  <style>
+    /* Remove default browser spacing */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* Style the entire page */
+    body {
+      font-family: 'Manrope', sans-serif;
+      background-color: hsl(218, 23%, 16%); /* Dark blue background */
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh; /* Full screen height */
+      padding: 20px;
+    }
+
+    /* Container that holds the advice card */
+    .container {
+      max-width: 540px;
+      width: 100%;
+      margin-bottom: 40px;
+    }
+
+    /* The main advice card box */
+    .advice-card {
+      background-color: hsl(217, 19%, 24%); /* Dark grayish blue */
+      border-radius: 15px; /* Rounded corners */
+      padding: 48px;
+      text-align: center;
+      position: relative; /* Needed for button positioning */
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3); /* Subtle shadow */
+    }
+
+    /* Advice number styling (ADVICE #117) */
+    .advice-number {
+      color: hsl(150, 100%, 66%); /* Neon green */
+      font-size: 13px;
+      letter-spacing: 4px; /* Space between letters */
+      text-transform: uppercase; /* Make it all caps */
+      margin-bottom: 24px;
+      font-weight: 800;
+    }
+
+    /* Advice text styling (the quote) */
+    .advice-text {
+      color: hsl(193, 38%, 86%); /* Light cyan */
+      font-size: 28px;
+      line-height: 1.5; /* Space between lines */
+      margin-bottom: 40px;
+      font-weight: 800;
+      min-height: 100px; /* Reserve space for text */
+    }
+
+    /* Divider line between text and button */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background-color: hsl(217, 19%, 38%); /* Grayish line */
+      margin-bottom: 40px;
+    }
+
+    /* Dice button styling */
+    .dice-button {
+      position: absolute; /* Position it at the bottom of card */
+      bottom: -32px; /* Push it halfway outside the card */
+      left: 50%; /* Center it horizontally */
+      transform: translateX(-50%); /* Adjust for perfect centering */
+      background-color: hsl(150, 100%, 66%); /* Neon green */
+      border: none; /* Remove default border */
+      border-radius: 50%; /* Make it circular */
+      width: 64px; /* Circle width */
+      height: 64px; /* Circle height */
+      font-size: 28px; /* Emoji size */
+      cursor: pointer; /* Show pointer on hover */
+      transition: all 0.3s ease; /* Smooth animation */
+    }
+
+    /* Button hover effect (glowing shadow) */
+    .dice-button:hover {
+      box-shadow: 0 0 40px hsl(150, 100%, 66%); /* Green glow */
+    }
+
+    /* Button click effect */
+    .dice-button:active {
+      transform: translateX(-50%) scale(0.95); /* Slightly smaller */
+    }
+
+    /* Loading animation - spins the button */
+    .dice-button.loading {
+      animation: spin 1s linear infinite;
+    }
+
+    /* Keyframes for spin animation */
+    @keyframes spin {
+      from {
+        transform: translateX(-50%) rotate(0deg);
+      }
+      to {
+        transform: translateX(-50%) rotate(360deg);
+      }
+    }
+
+    /* Attribution footer styling */
+    .attribution {
+      font-size: 11px;
+      text-align: center;
+      color: hsl(193, 38%, 86%);
+      margin-top: 20px;
+    }
+
+    /* Attribution links */
+    .attribution a {
+      color: hsl(150, 100%, 66%);
+      text-decoration: none;
+    }
+
+    .attribution a:hover {
+      color: hsl(150, 100%, 76%); /* Lighter green on hover */
+    }
+
+    /* Mobile responsive design */
+    @media (max-width: 600px) {
+      .advice-card {
+        padding: 40px 24px 64px; /* Less padding on mobile */
+      }
+
+      .advice-text {
+        font-size: 24px; /* Smaller text on mobile */
+      }
+    }
+  </style>
+  <!-- ========== CSS STYLES END HERE ========== -->
+  
+</head>
+<body>
+
+  <!-- ========== HTML STRUCTURE START HERE ========== -->
+  
+  <!-- Main container -->
+  <div class="container">
+    
+    <!-- Advice card box -->
+    <div class="advice-card">
+      
+      <!-- Advice number (e.g., ADVICE #117) -->
+      <p class="advice-number" id="adviceNumber">ADVICE #117</p>
+      
+      <!-- Advice text (the quote) -->
+      <p class="advice-text" id="adviceText">"Click the dice button to get advice"</p>
+      
+      <!-- Divider line -->
+      <div class="divider"></div>
+      
+      <!-- Dice button (clickable) -->
+      <button class="dice-button" id="diceBtn">🎲</button>
+      
+    </div>
+  </div>
+
+  <!-- Attribution footer -->
+  <div class="attribution">
+    Challenge by <a href="https://www.frontendmentor.io?ref=challenge" target="_blank">Frontend Mentor</a>. 
+    Coded by <a href="#">Your Name Here</a>.
+  </div>
+  
+  <!-- ========== HTML STRUCTURE END HERE ========== -->
+
+  <!-- ========== JAVASCRIPT START HERE ========== -->
+  <script>
+    // STEP 1: Get the HTML elements we need to work with
+    const adviceNumber = document.getElementById('adviceNumber');
+    const adviceText = document.getElementById('adviceText');
+    const diceBtn = document.getElementById('diceBtn');
+
+    // STEP 2: Create a function to fetch advice from the API
+    async function getAdvice() {
+      try {
+        // Show loading state
+        diceBtn.classList.add('loading'); // Add spin animation
+        diceBtn.disabled = true; // Disable button while loading
+        adviceText.textContent = '"Loading..."'; // Show loading text
+
+        // Fetch data from the Advice Slip API
+        const response = await fetch('https://api.adviceslip.com/advice');
+        
+        // Check if the request was successful
+        if (!response.ok) {
+          throw new Error('Failed to fetch advice');
+        }
+
+        // Convert response to JSON format
+        const data = await response.json();
+        
+        // Extract advice ID and text from the response
+        const adviceId = data.slip.id;
+        const adviceContent = data.slip.advice;
+
+        // Update the HTML with new advice
+        adviceNumber.textContent = `ADVICE #${adviceId}`;
+        adviceText.textContent = `"${adviceContent}"`;
+
+      } catch (error) {
+        // If something goes wrong, show error message
+        console.error('Error:', error);
+        adviceText.textContent = '"Failed to load advice. Please try again!"';
+      } finally {
+        // Remove loading state
+        diceBtn.classList.remove('loading'); // Stop spin animation
+        diceBtn.disabled = false; // Re-enable button
+      }
+    }
+
+    // STEP 3: Add click event listener to the button
+    diceBtn.addEventListener('click', getAdvice);
+
+    // OPTIONAL: Load advice automatically when page loads
+    // Uncomment the line below if you want advice to load on page load
+    // getAdvice();
+  </script>
+  <!-- ========== JAVASCRIPT END HERE ========== -->
+
+</body>
+</html>
